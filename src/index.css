@@ -329,6 +329,15 @@ a,
   padding-block-end: calc(1.25rem + env(safe-area-inset-bottom, 0px));
 }
 
+.intro-atmosphere {
+  background-color: #000000;
+  background-image: radial-gradient(
+    48% 42% at 50% 46%,
+    rgba(21, 101, 192, 0.28) 0%,
+    transparent 72%
+  );
+}
+
 .sheet-scroll {
   scrollbar-width: none;
   -ms-overflow-style: none;

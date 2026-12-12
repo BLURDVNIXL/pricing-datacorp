@@ -11,6 +11,7 @@ import {
 } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ConfigSheet } from './components/ConfigSheet.tsx';
+import { IntroSplash } from './components/IntroSplash.tsx';
 import { PlansShowcase } from './components/PlansShowcase.tsx';
 import { VideoBackground } from './components/VideoBackground.tsx';
 import { CONFIG, OPTIONS, PACKS, type PackItem } from './data/pricing.ts';
@@ -28,6 +29,7 @@ const EMPTY_SELECTION: OptionSelection = {
 
 export function App() {
   const prefersReducedMotion = useReducedMotion();
+  const [showIntro, setShowIntro] = useState(true);
   const [activeSheetPackId, setActiveSheetPackId] = useState<PackItem['id'] | null>(null);
   const [selectedPackId, setSelectedPackId] = useState<PackItem['id'] | null>(null);
   const [selection, setSelection] = useState<OptionSelection>(EMPTY_SELECTION);
@@ -88,6 +90,10 @@ export function App() {
     const progress = Math.max(0, Math.min(1, latest / 320));
     bgScale.set(0.968 + progress * (1 - 0.968));
   });
+
+  const handleFinishIntro = useCallback(() => {
+    setShowIntro(false);
+  }, []);
 
   const handleChoosePlan = useCallback(
     (pack: PackItem, triggerElement: HTMLButtonElement) => {
@@ -157,12 +163,15 @@ export function App() {
           {statusAnnouncement}
         </div>
 
+        {/* Intro Splash avec flou progressif */}
+        <IntroSplash visible={showIntro} onDone={handleFinishIntro} />
+
         {/* Video background rendered FIRST outside the scaled/blurred wrapper */}
         <VideoBackground />
 
         {/* 3D depth pushback background wrapper */}
         <motion.div
-          inert={isSheetOpen ? true : undefined}
+          inert={showIntro || isSheetOpen ? true : undefined}
           style={
             prefersReducedMotion
               ? undefined
@@ -173,7 +182,7 @@ export function App() {
               ? undefined
               : {
                   borderRadius: isSheetOpen ? 24 : 0,
-                  filter: isSheetOpen ? 'blur(2px)' : 'none',
+                  filter: showIntro ? 'blur(12px)' : isSheetOpen ? 'blur(2px)' : 'none',
                 }
           }
           transition={{ type: 'spring', duration: 0.42, bounce: 0 }}
