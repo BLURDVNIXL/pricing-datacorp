@@ -20,14 +20,12 @@ import {
 } from '../utils/format.ts';
 import { AnimatedPrice } from './AnimatedPrice.tsx';
 import { IosSwitch } from './IosSwitch.tsx';
-import { SegmentedControl } from './SegmentedControl.tsx';
 
 interface ConfigSheetProps {
   pack: PackItem | null;
   selection: OptionSelection;
   onQuantityChange: (id: string, delta: number) => void;
   onToggle: (id: string) => void;
-  onChoiceChange: (id: string, value: number | null) => void;
   sheetDragY: MotionValue<number>;
   onClose: () => void;
 }
@@ -37,7 +35,6 @@ export function ConfigSheet({
   selection,
   onQuantityChange,
   onToggle,
-  onChoiceChange,
   sheetDragY,
   onClose,
 }: ConfigSheetProps) {
@@ -227,7 +224,7 @@ export function ConfigSheet({
             </div>
 
             {/* Scrollable Body */}
-            <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7">
+            <div className="sheet-scroll flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 pt-5 pb-10 sm:px-7 sm:pb-6">
               <div className="space-y-1">
                 <h3 className="text-sm font-medium text-[var(--color-text-secondary)]">
                   Options à la carte
@@ -237,94 +234,66 @@ export function ConfigSheet({
                   {OPTIONS.map((option) => {
                     if (option.type === 'toggle') {
                       const isChecked = selection.toggles.includes(option.id);
+                      const displayLabel =
+                        pack.id === 'ultra' && option.ultraName ? option.ultraName : option.name;
+
                       return (
                         <div key={option.id} className="py-1">
                           <IosSwitch
                             checked={isChecked}
                             onChange={() => onToggle(option.id)}
-                            label={option.name}
+                            label={displayLabel}
                             trailingLabel={`+${formatCFA(option.unitPrice)}`}
                           />
                         </div>
                       );
                     }
 
-                    if (option.type === 'quantity') {
-                      const qty = selection.quantities[option.id] ?? 0;
-                      return (
-                        <div
-                          key={option.id}
-                          className="flex min-h-11 items-center justify-between gap-4 py-2"
-                        >
-                          <div className="min-w-0 flex-1 space-y-0.5">
-                            <div className="text-[15px] font-medium text-[var(--color-text-primary)]">
-                              {option.name}
-                            </div>
-                            <div className="tabular text-[13px] text-[var(--color-text-muted)]">
-                              +{formatCFA(option.unitPrice)} / unité
-                            </div>
-                          </div>
+                    const qty = selection.quantities[option.id] ?? 0;
+                    const atMax = qty >= option.max;
 
-                          <div className="flex shrink-0 items-center gap-2">
-                            <button
-                              type="button"
-                              disabled={qty === 0}
-                              onClick={() => onQuantityChange(option.id, -1)}
-                              aria-label={`Diminuer ${option.name}`}
-                              className="focus-ring pressable hover-control-fill flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--color-bg-control)] text-[var(--color-text-primary)] disabled:cursor-default disabled:opacity-35"
-                            >
-                              <Minus aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-                            </button>
-
-                            <span
-                              aria-live="polite"
-                              className="tabular min-w-6 text-center text-sm font-semibold text-[var(--color-text-primary)]"
-                            >
-                              {qty}
-                            </span>
-
-                            <button
-                              type="button"
-                              onClick={() => onQuantityChange(option.id, 1)}
-                              aria-label={`Augmenter ${option.name}`}
-                              className="focus-ring pressable hover-control-fill flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--color-bg-control)] text-[var(--color-text-primary)]"
-                            >
-                              <Plus aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    }
-
-                    const chosen = selection.choices[option.id] ?? null;
                     return (
-                      <div key={option.id} className="space-y-3 py-3">
-                        <div className="text-[15px] font-medium text-[var(--color-text-primary)]">
-                          {option.name}{' '}
-                          <span className="text-[13px] font-normal text-[var(--color-text-muted)]">
-                            ({option.note})
-                          </span>
+                      <div
+                        key={option.id}
+                        className="flex min-h-11 items-center justify-between gap-4 py-2"
+                      >
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="text-[15px] font-medium text-[var(--color-text-primary)]">
+                            {option.name}
+                          </div>
+                          <div className="tabular text-[13px] text-[var(--color-text-muted)]">
+                            +{formatCFA(option.unitPrice)} / unité (max {option.max})
+                          </div>
                         </div>
 
-                        <SegmentedControl
-                          layoutId="advanced-seg"
-                          ariaLabel={option.name}
-                          options={[
-                            { value: '0', label: 'Aucune' },
-                            {
-                              value: String(option.choices[0]),
-                              label: `+${formatCFA(option.choices[0])}`,
-                            },
-                            {
-                              value: String(option.choices[1]),
-                              label: `+${formatCFA(option.choices[1])}`,
-                            },
-                          ]}
-                          value={String(chosen ?? 0)}
-                          onChange={(v) =>
-                            onChoiceChange(option.id, v === '0' ? null : Number(v))
-                          }
-                        />
+                        <div className="flex shrink-0 items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={qty === 0}
+                            onClick={() => onQuantityChange(option.id, -1)}
+                            aria-label={`Diminuer ${option.name}`}
+                            className="focus-ring pressable hover-control-fill flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--color-bg-control)] text-[var(--color-text-primary)] disabled:cursor-default disabled:opacity-35"
+                          >
+                            <Minus aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+                          </button>
+
+                          <span
+                            aria-live="polite"
+                            className="tabular min-w-6 text-center text-sm font-semibold text-[var(--color-text-primary)]"
+                          >
+                            {qty}
+                          </span>
+
+                          <button
+                            type="button"
+                            disabled={atMax}
+                            onClick={() => onQuantityChange(option.id, 1)}
+                            aria-label={`Augmenter ${option.name}`}
+                            className="focus-ring pressable hover-control-fill flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--color-bg-control)] text-[var(--color-text-primary)] disabled:cursor-default disabled:opacity-35"
+                          >
+                            <Plus aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+                          </button>
+                        </div>
                       </div>
                     );
                   })}
@@ -337,8 +306,9 @@ export function ConfigSheet({
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <div className="space-y-0.5">
                   <div className="text-xs font-medium text-[var(--color-text-muted)]">Total</div>
-                  <div className="tabular text-xs font-medium text-[var(--color-positive-text)]">
-                    Acompte 50 % : {formatCFA(quote.deposit)}
+                  <div className="tabular flex flex-wrap items-baseline gap-1 text-xs font-medium text-[var(--color-positive-text)]">
+                    <span>Acompte 50 % :</span>
+                    <AnimatedPrice amount={quote.deposit} />
                   </div>
                 </div>
 

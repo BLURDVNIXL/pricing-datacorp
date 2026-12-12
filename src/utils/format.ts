@@ -10,7 +10,6 @@ export function formatCFA(amount: number): string {
 export interface OptionSelection {
   quantities: Record<string, number>;
   toggles: string[];
-  choices: Record<string, number | null>;
 }
 
 export interface QuoteLine {
@@ -18,7 +17,6 @@ export interface QuoteLine {
   label: string;
   quantity?: number;
   amount: number;
-  note?: string;
 }
 
 export interface QuoteTotals {
@@ -38,7 +36,8 @@ export function computeQuote(pack: PackItem, selection: OptionSelection): QuoteT
 
   for (const option of OPTIONS) {
     if (option.type === 'quantity') {
-      const qty = Math.max(0, Math.floor(selection.quantities[option.id] ?? 0));
+      const rawQty = Math.floor(selection.quantities[option.id] ?? 0);
+      const qty = Math.min(option.max, Math.max(0, rawQty));
       if (qty > 0) {
         lines.push({
           id: option.id,
@@ -49,24 +48,16 @@ export function computeQuote(pack: PackItem, selection: OptionSelection): QuoteT
       }
     } else if (option.type === 'toggle') {
       if (selection.toggles.includes(option.id)) {
+        const label =
+          pack.id === 'ultra' && option.ultraName ? option.ultraName : option.name;
         lines.push({
           id: option.id,
-          label: option.name,
+          label,
           amount: option.unitPrice,
         });
         if (option.expressDelivery) {
           delivery = option.expressDelivery;
         }
-      }
-    } else if (option.type === 'choice') {
-      const chosen = selection.choices[option.id];
-      if (chosen !== null && chosen !== undefined && option.choices.includes(chosen)) {
-        lines.push({
-          id: option.id,
-          label: option.name,
-          amount: chosen,
-          note: option.note,
-        });
       }
     }
   }
@@ -96,8 +87,7 @@ export function buildWhatsAppMessage(pack: PackItem, quote: QuoteTotals): string
     lines.push('Options sélectionnées :');
     for (const line of quote.lines) {
       const qtySuffix = line.quantity && line.quantity > 1 ? ` ×${line.quantity}` : '';
-      const noteSuffix = line.note ? ` (${line.note})` : '';
-      lines.push(`- ${line.label}${qtySuffix} : +${formatCFA(line.amount)}${noteSuffix}`);
+      lines.push(`- ${line.label}${qtySuffix} : +${formatCFA(line.amount)}`);
     }
   } else {
     lines.push('Options : aucune option ajoutée');

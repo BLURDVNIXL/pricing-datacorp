@@ -13,7 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ConfigSheet } from './components/ConfigSheet.tsx';
 import { PlansShowcase } from './components/PlansShowcase.tsx';
 import { VideoBackground } from './components/VideoBackground.tsx';
-import { CONFIG, PACKS, type PackItem } from './data/pricing.ts';
+import { CONFIG, OPTIONS, PACKS, type PackItem } from './data/pricing.ts';
 import {
   buildWhatsAppUrl,
   computeQuote,
@@ -21,15 +21,16 @@ import {
   type OptionSelection,
 } from './utils/format.ts';
 
+const EMPTY_SELECTION: OptionSelection = {
+  quantities: {},
+  toggles: [],
+};
+
 export function App() {
   const prefersReducedMotion = useReducedMotion();
   const [activeSheetPackId, setActiveSheetPackId] = useState<PackItem['id'] | null>(null);
   const [selectedPackId, setSelectedPackId] = useState<PackItem['id'] | null>(null);
-  const [selection, setSelection] = useState<OptionSelection>({
-    quantities: {},
-    toggles: [],
-    choices: {},
-  });
+  const [selection, setSelection] = useState<OptionSelection>(EMPTY_SELECTION);
 
   const sheetTriggerRef = useRef<HTMLButtonElement | null>(null);
 
@@ -91,6 +92,7 @@ export function App() {
   const handleChoosePlan = useCallback(
     (pack: PackItem, triggerElement: HTMLButtonElement) => {
       sheetTriggerRef.current = triggerElement;
+      setSelection({ quantities: {}, toggles: [] });
       setSelectedPackId(pack.id);
       setActiveSheetPackId(pack.id);
     },
@@ -99,15 +101,19 @@ export function App() {
 
   const handleCloseSheet = useCallback(() => {
     setActiveSheetPackId(null);
+    setSelectedPackId(null);
     window.requestAnimationFrame(() => {
       sheetTriggerRef.current?.focus();
     });
   }, []);
 
   const handleQuantityChange = useCallback((id: string, delta: number) => {
+    const option = OPTIONS.find((o) => o.id === id);
+    const max = option?.type === 'quantity' ? option.max : 10;
+
     setSelection((prev) => {
       const current = prev.quantities[id] ?? 0;
-      const next = Math.max(0, current + delta);
+      const next = Math.min(max, Math.max(0, current + delta));
       return {
         ...prev,
         quantities: { ...prev.quantities, [id]: next },
@@ -123,13 +129,6 @@ export function App() {
         toggles: exists ? prev.toggles.filter((item) => item !== id) : [...prev.toggles, id],
       };
     });
-  }, []);
-
-  const handleChoiceChange = useCallback((id: string, value: number | null) => {
-    setSelection((prev) => ({
-      ...prev,
-      choices: { ...prev.choices, [id]: value },
-    }));
   }, []);
 
   const activePack = useMemo(
@@ -217,8 +216,8 @@ export function App() {
             </section>
           </main>
 
-          <footer className="border-t border-[var(--color-border-hairline)] py-8">
-            <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-3 px-4 text-xs text-[var(--color-text-muted)] sm:flex-row sm:items-center sm:px-6">
+          <footer id="contact" className="border-t border-[var(--color-border-hairline)] py-8">
+            <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-3 px-4 text-xs text-[#D1D5DB] sm:flex-row sm:items-center sm:px-6">
               <div>{CONFIG.footerText}</div>
 
               <a
@@ -239,7 +238,6 @@ export function App() {
           selection={selection}
           onQuantityChange={handleQuantityChange}
           onToggle={handleToggleOption}
-          onChoiceChange={handleChoiceChange}
           sheetDragY={sheetDragY}
           onClose={handleCloseSheet}
         />

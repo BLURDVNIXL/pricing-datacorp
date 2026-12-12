@@ -329,6 +329,15 @@ a,
   padding-block-end: calc(1.25rem + env(safe-area-inset-bottom, 0px));
 }
 
+.sheet-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sheet-scroll::-webkit-scrollbar {
+  display: none;
+}
+
 .pressable {
   transition-property: scale, background-color, color, opacity, border-color, box-shadow;
   transition-duration: 150ms;

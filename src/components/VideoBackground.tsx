@@ -9,6 +9,10 @@ export function VideoBackground() {
     const video = videoRef.current;
     if (!video) return;
 
+    video.muted = true;
+    video.defaultMuted = true;
+    video.setAttribute('muted', '');
+
     if (prefersReducedMotion) {
       video.pause();
     } else {

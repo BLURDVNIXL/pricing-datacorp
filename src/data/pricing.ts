@@ -23,31 +23,25 @@ export type OptionItem =
       name: string;
       type: 'quantity';
       unitPrice: number;
+      max: number;
     }
   | {
       id: string;
       name: string;
+      ultraName?: string;
       type: 'toggle';
       unitPrice: number;
       expressDelivery?: string;
-    }
-  | {
-      id: string;
-      name: string;
-      type: 'choice';
-      choices: readonly [number, number];
-      note: string;
     };
 
 export const CONFIG = {
   brandName: 'DATA CORPORATION — Solutions Web Campus (INP-HB)',
   shortBrand: 'DATA CORP.',
-  // PLACEHOLDER : remplacer par votre numéro WhatsApp au format international sans "+" ni espaces (ex. "2250778780255")
-  whatsappPhone: '225XXXXXXXXXX',
-  // PLACEHOLDER : numéro affiché à l'écran dans le footer
-  whatsappFormatted: '+225 XX XX XX XX XX',
+  whatsappPhone: '2250170143777',
+  whatsappFormatted: '+225 01 70 14 37 77',
   depositRate: 0.5,
-  footerText: 'Hébergement inclus • Acompte 50 % à la commande • Paiement Wave / Orange Money',
+  footerText:
+    'Hébergement inclus (sous-domaine gratuit) · Acompte 50 % à la commande · Paiement Wave / Orange Money',
 } as const;
 
 export const PACKS: readonly PackItem[] = [
@@ -55,13 +49,13 @@ export const PACKS: readonly PackItem[] = [
     id: 'basic',
     name: 'BASIC',
     price: 7000,
-    delivery: '3 à 4 jours',
+    delivery: '2 à 3 jours',
     features: [
-      '1 page vitrine simple',
-      'Présentation & infos clés',
+      '1 page vitrine simple (présentation & infos clés)',
+      'Lien prêt à partager (hébergement inclus)',
       'Bouton WhatsApp direct',
       'Design adapté mobile',
-      'Livraison : 3 à 4 jours',
+      'Livraison : 2 à 3 jours',
     ],
   },
   {
@@ -73,9 +67,9 @@ export const PACKS: readonly PackItem[] = [
     badge: 'Recommandé',
     features: [
       'Mini-app de gestion de commandes ou d’inscriptions',
-      'Catalogue articles / menus + panier',
-      'Affichage des infos de paiement Wave / Orange Money',
-      'Enregistrement automatique des commandes',
+      'Catalogue jusqu’à 20 articles / menus + panier',
+      'Paiement Wave / Orange Money (lien direct ou numéro)',
+      'Suivi automatique des commandes (Google Sheets + WhatsApp)',
       'Livraison : 4 à 5 jours',
     ],
   },
@@ -83,13 +77,13 @@ export const PACKS: readonly PackItem[] = [
     id: 'ultra',
     name: 'ULTRA',
     price: 35000,
-    delivery: '7 jours',
+    delivery: '7 à 10 jours',
     features: [
       'Tout le Pack Pro inclus',
-      'Site complet multi-pages',
+      'Site multi-pages (jusqu’à 5 pages)',
       'Espace admin dédié (prix, produits, statuts de commandes)',
       '2 affiches + 1 vidéo teaser WhatsApp offertes',
-      'Livraison : 7 jours • Support prioritaire',
+      'Livraison : 7 à 10 jours • Support prioritaire (30 jours)',
     ],
   },
 ];
@@ -100,12 +94,14 @@ export const OPTIONS: readonly OptionItem[] = [
     name: 'Page supplémentaire',
     type: 'quantity',
     unitPrice: 3000,
+    max: 10,
   },
   {
     id: 'extra-section',
     name: 'Section supplémentaire (galerie, FAQ, compte à rebours…)',
     type: 'quantity',
     unitPrice: 2000,
+    max: 10,
   },
   {
     id: 'express',
@@ -117,20 +113,15 @@ export const OPTIONS: readonly OptionItem[] = [
   {
     id: 'affiche',
     name: 'Affiche promo',
+    ultraName: 'Affiche promo supplémentaire',
     type: 'toggle',
     unitPrice: 2500,
   },
   {
     id: 'teaser',
     name: 'Vidéo teaser (15–30 sec)',
+    ultraName: 'Vidéo teaser supplémentaire',
     type: 'toggle',
     unitPrice: 5000,
-  },
-  {
-    id: 'advanced',
-    name: 'Fonctionnalité avancée / Export Excel',
-    type: 'choice',
-    choices: [5000, 10000],
-    note: 'à confirmer',
   },
 ];
