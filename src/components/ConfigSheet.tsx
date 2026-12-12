@@ -1,4 +1,4 @@
-import { MessageCircle, Minus, Plus, X } from 'lucide-react';
+import { Check, MessageCircle, Minus, Plus, X } from 'lucide-react';
 import {
   AnimatePresence,
   animate,
@@ -224,7 +224,32 @@ export function ConfigSheet({
             </div>
 
             {/* Scrollable Body */}
-            <div className="sheet-scroll flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 pt-5 pb-10 sm:px-7 sm:pb-6">
+            <div className="sheet-scroll flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pt-5 pb-10 sm:px-7 sm:pb-6">
+              {/* Récapitulatif du pack sélectionné */}
+              <div className="space-y-2.5 rounded-2xl border border-[var(--color-border-hairline)] bg-white/[0.03] p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-semibold tracking-wide uppercase text-[var(--color-accent-text)]">
+                    Inclus dans le Pack {pack.name}
+                  </span>
+                  <span className="tabular text-xs font-semibold text-[var(--color-text-primary)]">
+                    {formatCFA(pack.price)}
+                  </span>
+                </div>
+
+                <ul className="space-y-2 text-[13px] leading-snug text-[var(--color-text-secondary)]">
+                  {pack.features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2.5">
+                      <Check
+                        aria-hidden="true"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-accent-text)]"
+                        strokeWidth={2.5}
+                      />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
               <div className="space-y-1">
                 <h3 className="text-sm font-medium text-[var(--color-text-secondary)]">
                   Options à la carte
